@@ -1,0 +1,41 @@
+/* Minimal Jarvis QSS - glass + neon cyan accent */
+QWidget#dashboard {
+    background: qlineargradient(x1:0 y1:0, x2:1 y2:1, stop:0 rgba(3,6,10,220), stop:1 rgba(6,12,20,200));
+}
+
+QFrame {
+    color: #c6f7ff;
+    font-family: 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* Core widget styling */
+QFrame#core {
+    background: rgba(10,12,20,180);
+    border-radius: 14px;
+    border: 1px solid rgba(0,200,255,0.12);
+}
+
+QLabel#statusLabel {
+    color: #9ef0ff;
+    font-weight: 600;
+}
+
+QPushButton {
+    background: rgba(0,180,220,0.08);
+    border: 1px solid rgba(0,200,255,0.08);
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+QPushButton:hover {
+    background: rgba(0,200,255,0.12);
+    box-shadow: 0px 6px 20px rgba(0,200,255,0.08);
+}
+
+/* Conversation text */
+QTextEdit#conversationView {
+    background: rgba(0,0,0,0.12);
+    border-radius: 10px;
+    padding: 12px;
+    color: #e6fbff;
+}

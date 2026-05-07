@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# dotenv files (secrets)
+.env
+.env.*
+
+# Logs and runtime
+logs/
+*.log
+jarvis.log
+
+# Local persistent memory (do not commit user data)
+memory/*.json
+memory/*.db
+
+# Coverage, caches
+.pytest_cache/
+.cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# IDE/editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Selenium/driver caches
+webdriver_cache/
+webdriver-manager/
+
+# Audio / media
+*.wav
+*.mp3
+# UI assets and build artifacts
+ui/assets/sounds/
+ui/assets/icons/
+ui/assets/fonts/
+
+# Temporary files created by the UI or by runtime
+tmp*/
+*.tmp
+
+# Logs folder created by the application
+logs/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Node
+node_modules/
