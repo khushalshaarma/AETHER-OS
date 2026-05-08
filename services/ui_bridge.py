@@ -19,13 +19,14 @@ Signal = None
 try:
     from PySide6 import QtCore as _QtCore  # type: ignore
     QtCore = _QtCore
-    Signal = getattr(QtCore, "Signal", None)
+    # Prefer Signal (PySide6) but also accept pyqtSignal if present
+    Signal = getattr(QtCore, "Signal", getattr(QtCore, "pyqtSignal", None))
 except Exception:
     try:
         from PyQt6 import QtCore as _QtCore  # type: ignore
         QtCore = _QtCore
         # PyQt6 exposes pyqtSignal rather than Signal
-        Signal = getattr(QtCore, "pyqtSignal", None)
+        Signal = getattr(QtCore, "pyqtSignal", getattr(QtCore, "Signal", None))
     except Exception:
         QtCore = None
         Signal = None

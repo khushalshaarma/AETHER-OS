@@ -44,11 +44,15 @@ class CoreWidget(QtWidgets.QFrame):
             cx = rect.center().x()
             cy = rect.center().y()
             # simple gradient fill
-            grad = QtGui.QRadialGradient(rect.center(), rect.width()/2)
+            # Ensure QPointF is used for compatibility with PyQt6 which
+            # requires floating point coordinates for gradient centers.
+            center = QtCore.QPointF(rect.center())
+            grad = QtGui.QRadialGradient(center, float(rect.width() / 2))
             grad.setColorAt(0.0, QtGui.QColor(0, 200, 255, 140))
             grad.setColorAt(1.0, QtGui.QColor(0, 0, 0, 20))
             p.setBrush(QtGui.QBrush(grad))
-            p.setPen(QtCore.Qt.PenStyle.NoPen)
+            # PenStyle enum may be nested differently across bindings
+            p.setPen(getattr(QtCore.Qt, "PenStyle", QtCore.Qt).NoPen)
             p.drawEllipse(rect.adjusted(20,20,-20,-20))
             p.end()
         except Exception:

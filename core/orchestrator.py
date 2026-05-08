@@ -170,6 +170,7 @@ class Orchestrator:
                 logger.exception("Failed to initiate restart")
             return {"intent": "shutdown", "parameters": {}, "response": "Restarting the system"}
 
+        logger.debug("Sending command to AI: %s", command)
         raw = self.ai.process_command(command)
         if raw is None:
             logger.error("AI returned no response")

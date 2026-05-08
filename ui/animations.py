@@ -26,7 +26,28 @@ class BreathingAnimation(QtCore.QObject):
         self.anim.setStartValue(min_opacity)
         self.anim.setEndValue(max_opacity)
         self.anim.setLoopCount(-1)
-        self.anim.setEasingCurve(QtCore.QEasingCurve.InOutSine)
+        # QEasingCurve enum location can differ between PySide6 and PyQt6.
+        # Build a QEasingCurve object and set its type in a robust way so
+        # this works regardless of whether the enum is exposed at the
+        # class level or under QEasingCurve.Type.
+        try:
+            curve = QtCore.QEasingCurve()
+            etype = getattr(QtCore.QEasingCurve, "InOutSine", None)
+            if etype is None and hasattr(QtCore.QEasingCurve, "Type"):
+                etype = getattr(QtCore.QEasingCurve.Type, "InOutSine", None)
+            if etype is not None:
+                try:
+                    curve.setType(etype)
+                except Exception:
+                    # fallback: construct with the enum value
+                    try:
+                        curve = QtCore.QEasingCurve(etype)
+                    except Exception:
+                        pass
+            self.anim.setEasingCurve(curve)
+        except Exception:
+            # If any of the above fails, fall back silently to defaults
+            pass
         self.anim.start()
 
 
@@ -37,5 +58,21 @@ class PulseAnimator(QtCore.QObject):
         self.anim = QtCore.QPropertyAnimation(widget, prop)
         self.anim.setDuration(duration)
         self.anim.setLoopCount(-1)
-        self.anim.setEasingCurve(QtCore.QEasingCurve.InOutQuad)
+        # Same enum compatibility handling as above for InOutQuad.
+        try:
+            curve = QtCore.QEasingCurve()
+            etype = getattr(QtCore.QEasingCurve, "InOutQuad", None)
+            if etype is None and hasattr(QtCore.QEasingCurve, "Type"):
+                etype = getattr(QtCore.QEasingCurve.Type, "InOutQuad", None)
+            if etype is not None:
+                try:
+                    curve.setType(etype)
+                except Exception:
+                    try:
+                        curve = QtCore.QEasingCurve(etype)
+                    except Exception:
+                        pass
+            self.anim.setEasingCurve(curve)
+        except Exception:
+            pass
         # caller must configure start/end geometry

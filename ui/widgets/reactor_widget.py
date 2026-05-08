@@ -54,7 +54,11 @@ class ReactorWidget(QtWidgets.QWidget):
         cy = r.center().y()
 
         # background glow
-        glow = QtGui.QRadialGradient(r.center(), r.width()/2)
+        # PyQt6 requires a QPointF for radial gradient centers and a float
+        # for the radius. Convert as needed to avoid crashes between
+        # PySide6 (which may accept QPoint) and PyQt6 which is strict.
+        center = QtCore.QPointF(r.center())
+        glow = QtGui.QRadialGradient(center, float(r.width() / 2))
         glow.setColorAt(0.0, QtGui.QColor(0, 160, 220, 40))
         glow.setColorAt(1.0, QtGui.QColor(0, 0, 0, 0))
         p.fillRect(r, QtGui.QBrush(glow))
@@ -75,7 +79,8 @@ class ReactorWidget(QtWidgets.QWidget):
             y = cy + math.sin(ang) * rad
             alpha = 200 if self._state != 'IDLE' else 90
             color = QtGui.QColor(160, 255, 240, alpha)
-            p.setPen(QtCore.Qt.PenStyle.NoPen)
+            # PenStyle enum may be nested differently across bindings
+            p.setPen(getattr(QtCore.Qt, "PenStyle", QtCore.Qt).NoPen)
             p.setBrush(color)
             size = par['size'] * (1.0 if self._state != 'IDLE' else 0.6)
             p.drawEllipse(QtCore.QPointF(x, y), size, size)

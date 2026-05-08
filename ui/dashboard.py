@@ -67,7 +67,10 @@ class Dashboard(QtWidgets.QWidget):
         try:
             if hasattr(self.orch, 'stt') and hasattr(self.orch.stt, 'register_level_callback'):
                 class _LevelEmitter(QtCore.QObject):
-                    level = QtCore.Signal(float)
+                    # Use PyQt6's pyqtSignal when available, fall back to
+                    # PySide6's Signal. This keeps the emitter compatible
+                    # with both bindings while addressing PyQt6's naming.
+                    level = getattr(QtCore, "pyqtSignal", getattr(QtCore, "Signal", None))(float)
 
                 self._level_emitter = _LevelEmitter()
                 # connect emitter to waveform setter (runs on UI thread)

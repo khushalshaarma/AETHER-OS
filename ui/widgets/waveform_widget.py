@@ -54,6 +54,14 @@ class WaveformWidget(QtWidgets.QWidget):
             amp = val * (h / 2)
             y1 = (h / 2) - amp
             y2 = (h / 2) + amp
-            p.drawLine(x, y1, x, y2)
+            # Use integer coordinates or a QLine for PyQt6 compatibility.
+            # PyQt6 can be strict about argument types for QPainter.drawLine;
+            # ensure we pass ints and prefer a Qt QLine object for clarity.
+            try:
+                line = QtCore.QLine(int(x), int(y1), int(x), int(y2))
+                p.drawLine(line)
+            except Exception:
+                # Fallback: call with explicit integer coordinates
+                p.drawLine(int(x), int(y1), int(x), int(y2))
 
         p.end()

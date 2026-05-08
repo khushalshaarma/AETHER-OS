@@ -23,6 +23,13 @@ except Exception:
     edge_tts = None  # type: ignore
     _HAS_EDGE_TTS = False
 
+try:
+    import pygame
+    _HAS_PYGAME = True
+except Exception:
+    pygame = None  # type: ignore
+    _HAS_PYGAME = False
+
 
 class TextToSpeech:
     def __init__(self, voice: str = "en-IN-PrabhatNeural") -> None:
@@ -39,9 +46,25 @@ class TextToSpeech:
             communicate = edge_tts.Communicate(text, self.voice)
             await communicate.save(filename)
 
-            # Play using Windows default player (user requested method)
+            # Prefer pygame for deterministic playback behavior
+            if _HAS_PYGAME:
+                try:
+                    pygame.mixer.init()
+                    pygame.mixer.music.load(filename)
+                    pygame.mixer.music.play()
+                    # wait until playback finishes
+                    while pygame.mixer.music.get_busy():
+                        await asyncio.sleep(0.05)
+                    return
+                except Exception:
+                    logger.exception("pygame playback failed; falling back to system player")
+
+            # Fallback to platform default player if pygame isn't available
             if sys.platform.startswith("win"):
-                os.system(f'start "" "{filename}"')
+                try:
+                    os.startfile(filename)
+                except Exception:
+                    os.system(f'start "" "{filename}"')
             elif sys.platform == "darwin":
                 os.system(f'open "{filename}"')
             else:
@@ -60,7 +83,10 @@ class TextToSpeech:
             return
 
         if wait:
-            asyncio.run(self._speak_async(text))
+            try:
+                asyncio.run(self._speak_async(text))
+            except Exception:
+                logger.exception("Synchronous TTS playback failed")
         else:
             try:
                 loop = asyncio.get_event_loop()
@@ -69,7 +95,10 @@ class TextToSpeech:
                 else:
                     loop.run_until_complete(self._speak_async(text))
             except RuntimeError:
-                asyncio.run(self._speak_async(text))
+                try:
+                    asyncio.run(self._speak_async(text))
+                except Exception:
+                    logger.exception("Async fallback TTS playback failed")
 
 
 def speak(text: str, wait: bool = True) -> None:

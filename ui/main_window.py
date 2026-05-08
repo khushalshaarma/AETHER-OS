@@ -30,8 +30,26 @@ class MainWindow(QtWidgets.QMainWindow):
         super().__init__(*args, **kwargs)
         self.orch = orchestrator
         self.setWindowTitle("Jarvis OS")
-        self.setWindowFlag(QtCore.Qt.WindowType.FramelessWindowHint)
-        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground)
+        # Use robust enum access for WindowType and WidgetAttribute to
+        # support differences between PySide6 and PyQt6 enum locations.
+        try:
+            win_type = getattr(QtCore.Qt, "WindowType", QtCore.Qt).FramelessWindowHint
+            self.setWindowFlag(win_type)
+        except Exception:
+            # fallback: try attribute directly
+            try:
+                self.setWindowFlag(QtCore.Qt.FramelessWindowHint)
+            except Exception:
+                pass
+
+        try:
+            wa = getattr(QtCore.Qt, "WidgetAttribute", QtCore.Qt).WA_TranslucentBackground
+            self.setAttribute(wa)
+        except Exception:
+            try:
+                self.setAttribute(QtCore.Qt.WA_TranslucentBackground)
+            except Exception:
+                pass
         self.showFullScreen()
 
         try:

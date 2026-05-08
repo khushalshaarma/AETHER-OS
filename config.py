@@ -47,3 +47,14 @@ MEMORY_PATH: Final[str] = os.path.join(BASE_DIR, "memory", "memory.json")
 # AI engine retry policy
 MAX_RETRIES: Final[int] = int(os.getenv("JARVIS_MAX_RETRIES", "3"))
 RETRY_BACKOFF: Final[float] = float(os.getenv("JARVIS_RETRY_BACKOFF", "1.5"))
+
+# Optional: override input device for the microphone. If set this should be
+# either the device index (int) or a substring of the device name.
+AETHER_INPUT_DEVICE: Final[str] = os.getenv("AETHER_INPUT_DEVICE", "")
+
+# When true (1/true/yes) the debug audio will be auto-played after recording
+# and debug recordings will be kept in debug_audio/ for inspection.
+AETHER_DEBUG_PLAYBACK: Final[bool] = os.getenv("AETHER_DEBUG_PLAYBACK", "false").lower() in ("1", "true", "yes", "on")
+
+# VAD enable toggle (if webrtcvad is installed this defaults to True)
+AETHER_VAD_ENABLED: Final[bool] = os.getenv("AETHER_VAD_ENABLED", "true").lower() in ("1", "true", "yes", "on")

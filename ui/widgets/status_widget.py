@@ -13,7 +13,9 @@ class StatusWidget(QtWidgets.QFrame):
         self.setObjectName("statusWidget")
         self.label = QtWidgets.QLabel("IDLE", self)
         self.label.setObjectName("statusLabel")
-        self.label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        # Use a robust access pattern for AlignmentFlag so this works with
+        # both PySide6 and PyQt6 (enum nesting differs between bindings).
+        self.label.setAlignment(getattr(QtCore.Qt, "AlignmentFlag", QtCore.Qt).AlignCenter)
         layout = QtWidgets.QVBoxLayout(self)
         layout.addWidget(self.label)
         self.setFixedHeight(40)

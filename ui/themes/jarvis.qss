@@ -29,7 +29,6 @@ QPushButton {
 
 QPushButton:hover {
     background: rgba(0,200,255,0.12);
-    box-shadow: 0px 6px 20px rgba(0,200,255,0.08);
 }
 
 /* Conversation text */
